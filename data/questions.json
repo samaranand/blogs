@@ -1,0 +1,17 @@
+[
+  {
+    "id": "fenwick-vs-segment",
+    "question": "When should I use a Fenwick tree instead of a segment tree?",
+    "tags": ["data-structures", "fenwick-tree", "segment-tree"]
+  },
+  {
+    "id": "sparse-fenwick-space",
+    "question": "How does coordinate compression keep a sparse Fenwick tree's memory bounded?",
+    "tags": ["data-structures", "fenwick-tree", "coordinate-compression"]
+  },
+  {
+    "id": "segment-tree-lazy-prop",
+    "question": "What is lazy propagation and when is it necessary in a segment tree?",
+    "tags": ["data-structures", "segment-tree"]
+  }
+]
