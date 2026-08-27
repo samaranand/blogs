@@ -1,0 +1,7 @@
+{
+  "title": "The Three Range-Query Structures I Re-Learn Every Job Hunt",
+  "slug": "sparse-fenwick-segment",
+  "date": "2026-08-20",
+  "description": "Personal revision notes on sparse tables, Fenwick trees, and segment trees — one place, one notation, so future-me can skim it in fifteen minutes before a phone screen.",
+  "tags": ["data-structures", "competitive-programming", "interview-prep"]
+}

@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Three Range-Query Structures I Re-Learn Every Job Hunt</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #f4f5f1;
+    --surface: #ffffff;
+    --surface-2: #eceee7;
+    --ink: #1b2119;
+    --ink-soft: #4a5347;
+    --muted: #78826f;
+    --line: #d9dccf;
+    --accent: #1f6f5c;
+    --accent-soft: #dcece6;
+    --accent-2: #b5501f;
+    --accent-2-soft: #f4e3d6;
+    --code-bg: #1b2119;
+    --code-ink: #e7e8dd;
+    --code-muted: #8b9584;
+    --shadow: 0 1px 2px rgba(27,33,25,0.06), 0 8px 24px rgba(27,33,25,0.05);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14180f;
+      --surface: #1c221a;
+      --surface-2: #232a1e;
+      --ink: #eceee3;
+      --ink-soft: #c4cbb9;
+      --muted: #8b9580;
+      --line: #333c2b;
+      --accent: #5fbfa4;
+      --accent-soft: #223530;
+      --accent-2: #e28a52;
+      --accent-2-soft: #3a2a1e;
+      --code-bg: #10140d;
+      --code-ink: #dfe3d2;
+      --code-muted: #7d8a71;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #14180f;
+    --surface: #1c221a;
+    --surface-2: #232a1e;
+    --ink: #eceee3;
+    --ink-soft: #c4cbb9;
+    --muted: #8b9580;
+    --line: #333c2b;
+    --accent: #5fbfa4;
+    --accent-soft: #223530;
+    --accent-2: #e28a52;
+    --accent-2-soft: #3a2a1e;
+    --code-bg: #10140d;
+    --code-ink: #dfe3d2;
+    --code-muted: #7d8a71;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    color: var(--ink);
+    text-wrap: balance;
+    font-weight: 600;
+  }
+
+  .measure {
+    max-width: 68ch;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .wide {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  p { color: var(--ink-soft); }
+
+  a { color: var(--accent); }
+
+  code, pre, .mono {
+    font-family: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+  }
+
+  /* --- nav --- */
+  nav.toc {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav.toc .row {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 52px;
+    overflow-x: auto;
+  }
+  nav.toc .brand {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-decoration: none;
+  }
+  nav.toc .links {
+    display: flex;
+    gap: 18px;
+    white-space: nowrap;
+  }
+  nav.toc a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+  nav.toc a:hover { color: var(--accent); }
+
+  /* --- hero --- */
+  header.hero {
+    padding: 64px 0 40px;
+  }
+  .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  header.hero h1 {
+    font-size: clamp(2.1rem, 4.2vw, 3rem);
+    line-height: 1.1;
+    margin: 0 0 20px;
+  }
+  header.hero p.lede {
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+    max-width: 62ch;
+  }
+
+  /* --- sections --- */
+  section { padding: 44px 0; }
+  section.divider-top { border-top: 1px solid var(--line); }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .section-label .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  h2 { font-size: 1.7rem; margin: 0 0 6px; }
+  h3 { font-size: 1.15rem; margin: 28px 0 10px; }
+
+  .lead-line {
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    margin: 0 0 22px;
+  }
+
+  /* --- callouts --- */
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    margin: 18px 0;
+  }
+  .callout.tight { padding: 14px 18px; }
+  .callout .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: 6px;
+    display: block;
+  }
+  .callout p { margin: 0; font-size: 0.95rem; }
+
+  /* --- complexity strip --- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 22px 0;
+  }
+  .stat {
+    background: var(--surface);
+    padding: 14px 16px;
+  }
+  .stat .k {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .stat .v {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.05rem;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* --- code --- */
+  .code-wrap {
+    margin: 16px 0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--line);
+  }
+  .code-wrap .file {
+    background: var(--code-bg);
+    color: var(--code-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    padding: 8px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    letter-spacing: 0.02em;
+  }
+  pre {
+    margin: 0;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 0.84rem;
+    line-height: 1.6;
+  }
+  pre .c { color: var(--code-muted); font-style: italic; }
+  pre .kw { color: #e8a464; }
+  pre .fn { color: #7fb8e0; }
+  pre .num { color: #c7d17a; }
+
+  /* --- tables --- */
+  .table-wrap { overflow-x: auto; margin: 18px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    background: var(--surface);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  table, th, td { border: 1px solid var(--line); }
+  th, td { padding: 10px 14px; text-align: left; }
+  th {
+    background: var(--surface-2);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  td { color: var(--ink-soft); }
+  td.yes { color: var(--accent); font-weight: 600; }
+  td.no { color: var(--muted); }
+
+  /* --- figure / svg diagrams --- */
+  figure {
+    margin: 24px 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  figure svg { display: block; width: 100%; height: auto; }
+  figure .diagram-wrap { overflow-x: auto; }
+  figcaption {
+    margin-top: 14px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+
+  ul.plain { margin: 10px 0; padding-left: 20px; color: var(--ink-soft); }
+  ul.plain li { margin: 6px 0; }
+
+  .problem-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .tag.alt { background: var(--accent-2-soft); color: var(--accent-2); }
+
+  footer {
+    padding: 50px 0 70px;
+    border-top: 1px solid var(--line);
+    margin-top: 30px;
+  }
+  footer p { color: var(--muted); font-size: 0.9rem; }
+
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; }
+  }
+  html { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+
+
+<nav class="toc">
+  <div class="row">
+    <a class="brand" href="/">&larr; Coder Life Upgraded</a>
+    <div class="links">
+      <a href="#sparse">Sparse Table</a>
+      <a href="#fenwick">Fenwick Tree</a>
+      <a href="#segment">Segment Tree</a>
+      <a href="#compare">Which one?</a>
+      <a href="#cheatsheet">Cheat sheet</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="measure">
+    <div class="kicker">personal revision notes</div>
+    <h1>The three range-query structures I re-learn every job hunt</h1>
+    <p class="lede">Every time I start interviewing again, I open five different blog posts, get confused about 0-indexing vs 1-indexing in someone else's code, and re-derive the lowbit trick from scratch. This is the version I wish I'd bookmarked the first time — one place, one notation, all three structures, so future-me can skim it in fifteen minutes the night before a phone screen.</p>
+  </div>
+</header>
+
+<main>
+
+<section class="divider-top" id="intro">
+  <div class="measure">
+    <p>All three of these solve some flavor of "give me an answer over a range of an array, fast." The thing that actually separates them isn't how clever they are — it's <em>what changes</em>. If the array never changes after you build your structure, you want a sparse table, because nothing beats O(1) per query. If single elements change one at a time, a Fenwick tree gets you there with less code than anything else. If you need range updates too — add 5 to everything between index 3 and 9 — you want a segment tree with lazy propagation, full stop.</p>
+    <p>Keep that one sentence in your head and the rest of this is just filling in the mechanics.</p>
+  </div>
+</section>
+
+<!-- ================= SPARSE TABLE ================= -->
+<section class="divider-top" id="sparse">
+  <div class="measure">
+    <div class="section-label"><span class="dot"></span>Structure 1 of 3</div>
+    <h2>Sparse Table</h2>
+    <p class="lead-line">Build once, query in O(1) forever. The catch: the array can never change again.</p>
+
+    <p>The whole idea rests on one observation — for an <strong>idempotent</strong> operation (min, max, gcd, AND, OR — anything where applying it to overlapping data twice doesn't break the answer), you don't need to cover a range with non-overlapping pieces. You can cover it with two overlapping pieces and it still works, because doing <code>min</code> twice on the same element changes nothing.</p>
+
+    <p>So instead of precomputing every possible range (that's O(n²) ranges), you only precompute ranges whose length is a power of two. For array <code>a</code> of size n, you build a table <code>sp[j][i]</code> = the answer over <code>a[i .. i + 2^j - 1]</code>. There are only O(log n) values of j, so the table has O(n log n) entries.</p>
+
+    <figure>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 780 300" role="img" aria-label="Sparse table diagram showing an 8-element array with doubling levels j=0,1,2,3 above it, and a query for range 1 to 6 covered by two overlapping length-4 windows starting at index 1 and index 3.">
+          <!-- array row -->
+          <g font-family="IBM Plex Mono, monospace" font-size="13">
+            <text x="10" y="272" fill="currentColor" opacity="0.55">a[i]</text>
+            <g>
+              <!-- 8 cells -->
+              <g transform="translate(80,250)">
+                <!-- cells drawn programmatically-ish -->
+              </g>
+            </g>
+          </g>
+          <!-- cells for array, index 0..7 at x = 80 + i*80, y=245..280 -->
+          <g>
+            <!-- values -->
+            <!-- cell 0 -->
+            <g transform="translate(80,245)">
+              <rect width="70" height="35" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
+              <text x="35" y="23" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" fill="currentColor">5</text>
+            </g>
+            <g transform="translate(160,245)">
+              <rect width="70" height="35" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
+              <text x="35" y="23" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" fill="currentColor">2</text>
+            </g>
+            <g transform="translate(240,245)">
+              <rect width="70" height="35" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
+              <text x="35" y="23" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" fill="currentColor">4</text>
+            </g>
+            <g transform="translate(320,245)">
+              <rect width="70" height="35" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
+              <text x="35" y="23" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" fill="currentColor">7</text>
+            </g>
+            <g transform="translate(400,245)">
+              <rect width="70" height="35" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
+              <text x="35" y="23" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" fill="currentColor">1</text>
+            </g>
+            <g transform="translate(480,245)">
+              <rect width="70" height="35" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
+              <text x="35" y="23" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" fill="currentColor">3</text>
+            </g>
+            <g transform="translate(560,245)">
+              <rect width="70" height="35" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
+              <text x="35" y="23" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" fill="currentColor">6</text>
+            </g>
+            <g transform="translate(640,245)">
+              <rect width="70" height="35" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
+              <text x="35" y="23" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" fill="currentColor">2</text>
+            </g>
+          </g>
+          <!-- index labels -->
+          <g font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor" opacity="0.5">
+            <text x="115" y="298" text-anchor="middle">0</text>
+            <text x="195" y="298" text-anchor="middle">1</text>
+            <text x="275" y="298" text-anchor="middle">2</text>
+            <text x="355" y="298" text-anchor="middle">3</text>
+            <text x="435" y="298" text-anchor="middle">4</text>
+            <text x="515" y="298" text-anchor="middle">5</text>
+            <text x="595" y="298" text-anchor="middle">6</text>
+            <text x="675" y="298" text-anchor="middle">7</text>
+          </g>
+
+          <!-- j=2 (length 4) query bars, overlapping, covering query [1,6] -->
+          <g font-family="IBM Plex Mono, monospace" font-size="12">
+            <text x="10" y="50" fill="currentColor" opacity="0.55">j=2 (len 4)</text>
+            <rect x="160" y="35" width="240" height="26" rx="4" fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="280" y="53" text-anchor="middle" fill="var(--accent)" font-weight="600">sp[2][1] → covers 1..4</text>
+          </g>
+          <g font-family="IBM Plex Mono, monospace" font-size="12">
+            <rect x="320" y="72" width="240" height="26" rx="4" fill="var(--accent-2)" fill-opacity="0.18" stroke="var(--accent-2)" stroke-width="1.5"/>
+            <text x="440" y="90" text-anchor="middle" fill="var(--accent-2)" font-weight="600">sp[2][3] → covers 3..6</text>
+          </g>
+
+          <!-- connecting lines down to array cells to show overlap region -->
+          <line x1="240" y1="98" x2="240" y2="243" stroke="currentColor" stroke-opacity="0.15" stroke-dasharray="3 3"/>
+          <line x1="400" y1="98" x2="400" y2="243" stroke="currentColor" stroke-opacity="0.15" stroke-dasharray="3 3"/>
+
+          <!-- j levels list -->
+          <g font-family="IBM Plex Mono, monospace" font-size="12" fill="currentColor" opacity="0.55">
+            <text x="10" y="112">j=1 (len 2)</text>
+            <text x="10" y="150">j=0 (len 1)</text>
+          </g>
+
+          <text x="10" y="20" font-family="IBM Plex Mono, monospace" font-size="12" fill="currentColor" opacity="0.7">query(l=1, r=6): j = floor(log2(6-1+1)) = 2, answer = min(sp[2][1], sp[2][3])</text>
+        </svg>
+      </div>
+      <figcaption>Querying range [1, 6] doesn't need six separate cells — two overlapping length-4 windows (both precomputed as j = 2 rows) cover it completely, and since <code>min</code> doesn't care about double-counting the overlap, one comparison gives the answer.</figcaption>
+    </figure>
+
+    <h3>Build — O(n log n)</h3>
+    <div class="code-wrap">
+      <div class="file">sparse_table.cpp</div>
+      <pre>int n;
+vector&lt;int&gt; a(n);
+vector&lt;vector&lt;int&gt;&gt; sp;   // sp[j][i] = min of a[i .. i + 2^j - 1]
+int LOG;
+
+void build() {
+    LOG = 1;
+    while ((1 &lt;&lt; LOG) &lt;= n) LOG++;
+    sp.assign(LOG, vector&lt;int&gt;(n));
+    sp[0] = a;
+    for (int j = 1; j &lt; LOG; j++)
+        for (int i = 0; i + (1 &lt;&lt; j) &lt;= n; i++)
+            sp[j][i] = min(sp[j - 1][i], sp[j - 1][i + (1 &lt;&lt; (j - 1))]);
+}</pre>
+    </div>
+
+    <h3>Query — O(1)</h3>
+    <div class="code-wrap">
+      <div class="file">sparse_table.cpp</div>
+      <pre>int query(int l, int r) {          // inclusive, 0-indexed
+    int j = 31 - __builtin_clz(r - l + 1);   // largest j with 2^j &lt;= length
+    return min(sp[j][l], sp[j][r - (1 &lt;&lt; j) + 1]);
+}</pre>
+    </div>
+
+    <div class="callout">
+      <span class="label">Why this only works for min/max/gcd, not sum</span>
+      <p>Sum isn't idempotent — if the two windows overlap, you'd double-count the overlapping elements. That's exactly why sparse tables are the RMQ (range minimum query) structure and not the "range sum" structure. If someone asks for range sum with no updates, just use a prefix sum array — it's simpler and does the same O(1) query.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Build</div><div class="v">O(n log n)</div></div>
+      <div class="stat"><div class="k">Query</div><div class="v">O(1)</div></div>
+      <div class="stat"><div class="k">Update</div><div class="v">not supported</div></div>
+      <div class="stat"><div class="k">Space</div><div class="v">O(n log n)</div></div>
+    </div>
+
+    <p>Where you'll actually see it on LeetCode: it's rarer than the other two because most LC problems sneak in an update somewhere. The classic case is a static array with repeated min/max/gcd/OR queries.</p>
+    <div class="problem-tags">
+      <span class="tag">LC 1521 — Find a Value of the Mysterious Function Closest to Target (sparse table on OR)</span>
+      <span class="tag">LC 1521 alt — also solvable by shrinking distinct-OR sets, worth comparing</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FENWICK TREE ================= -->
+<section class="divider-top" id="fenwick">
+  <div class="measure">
+    <div class="section-label"><span class="dot"></span>Structure 2 of 3</div>
+    <h2>Fenwick Tree <span style="font-family:'IBM Plex Mono',monospace;font-size:0.9rem;color:var(--muted);font-weight:400;">(Binary Indexed Tree)</span></h2>
+    <p class="lead-line">The one to reach for when updates are single points and you need running totals. Fifteen lines, no recursion required.</p>
+
+    <p>This is the one that feels like a magic trick the first time and then just clicks forever after. The trick is: instead of storing a separate value per array index, each index <code>i</code> in the BIT array stores the sum of a chunk of the original array, and the chunk size is determined by the <strong>lowest set bit</strong> of <code>i</code> — what everyone calls <code>lowbit(i) = i & (-i)</code>.</p>
+
+    <p>Index 6 in binary is <code>110</code>, lowbit is <code>010</code> = 2, so <code>bit[6]</code> covers 2 elements: indices 5 and 6. Index 8 is <code>1000</code>, lowbit is 8, so <code>bit[8]</code> covers all 8 elements from 1 to 8. That's the entire structure. Updating an index means walking <em>up</em> to bigger chunks (add lowbit); querying a prefix means walking <em>down</em> through chunks (subtract lowbit).</p>
+
+    <figure>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 780 260" role="img" aria-label="Fenwick tree diagram showing indices 1 through 8 in a row with their binary representations, and arrows from each index up to the index it updates next by adding its lowest set bit.">
+          <g font-family="IBM Plex Mono, monospace" font-size="13">
+            <!-- index boxes 1..8 -->
+            <!-- x positions: 60 + (i-1)*85 -->
+          </g>
+          <!-- boxes -->
+          <g font-size="14" font-family="IBM Plex Mono, monospace" text-anchor="middle">
+            <!-- 1 -->
+            <g transform="translate(60,190)"><rect width="60" height="34" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="30" y="22" fill="currentColor">1</text></g>
+            <g transform="translate(145,190)"><rect width="60" height="34" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="30" y="22" fill="currentColor">2</text></g>
+            <g transform="translate(230,190)"><rect width="60" height="34" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="30" y="22" fill="currentColor">3</text></g>
+            <g transform="translate(315,190)"><rect width="60" height="34" rx="6" fill="var(--accent)" fill-opacity="0.15" stroke="var(--accent)" stroke-width="1.5"/><text x="30" y="22" fill="var(--accent)" font-weight="600">4</text></g>
+            <g transform="translate(400,190)"><rect width="60" height="34" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="30" y="22" fill="currentColor">5</text></g>
+            <g transform="translate(485,190)"><rect width="60" height="34" rx="6" fill="var(--accent-2)" fill-opacity="0.15" stroke="var(--accent-2)" stroke-width="1.5"/><text x="30" y="22" fill="var(--accent-2)" font-weight="600">6</text></g>
+            <g transform="translate(570,190)"><rect width="60" height="34" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="30" y="22" fill="currentColor">7</text></g>
+            <g transform="translate(655,190)"><rect width="60" height="34" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="30" y="22" fill="currentColor">8</text></g>
+          </g>
+          <!-- binary labels below -->
+          <g font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="currentColor" opacity="0.5">
+            <text x="90" y="242">001</text>
+            <text x="175" y="242">010</text>
+            <text x="260" y="242">011</text>
+            <text x="345" y="242">100</text>
+            <text x="430" y="242">101</text>
+            <text x="515" y="242">110</text>
+            <text x="600" y="242">111</text>
+            <text x="685" y="242">1000</text>
+          </g>
+          <!-- coverage annotation for index 6 -->
+          <path d="M 485 190 L 485 165" stroke="var(--accent-2)" stroke-width="1.5" fill="none"/>
+          <text x="485" y="150" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--accent-2)">bit[6] covers a[5..6] — lowbit(6)=2</text>
+
+          <!-- coverage annotation for index 4 -->
+          <path d="M 345 190 L 345 100" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
+          <text x="345" y="85" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--accent)">bit[4] covers a[1..4] — lowbit(4)=4</text>
+
+          <!-- update walk arrows for index 3 -> 4 -> 8 -->
+          <g font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor" opacity="0.6">
+            <text x="60" y="20">update(3): 3 → 3+lowbit(3)=4 → 4+lowbit(4)=8 → done</text>
+          </g>
+          <defs>
+            <marker id="fk-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.6"/>
+            </marker>
+          </defs>
+          <path d="M 260 190 C 260 90, 320 60, 340 40" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.5" fill="none" marker-end="url(#fk-arrow)"/>
+          <path d="M 345 165 C 345 60, 500 45, 655 40" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.5" fill="none" marker-end="url(#fk-arrow)"/>
+        </svg>
+      </div>
+      <figcaption>Each Fenwick index stores a chunk sized by its lowest set bit. Updating index 3 walks up to 4 then to 8 (add lowbit each hop); querying a prefix does the same walk downward, subtracting lowbit each hop — both are O(log n).</figcaption>
+    </figure>
+
+    <h3>Point update, prefix query — O(log n)</h3>
+    <div class="code-wrap">
+      <div class="file">fenwick.cpp</div>
+      <pre>struct Fenwick {
+    int n;
+    vector&lt;long long&gt; bit;
+    Fenwick(int n) : n(n), bit(n + 1, 0) {}
+
+    void update(int i, long long delta) {      // i is 1-indexed
+        for (; i &lt;= n; i += i &amp; (-i))
+            bit[i] += delta;
+    }
+
+    long long query(int i) {                   // prefix sum a[1..i]
+        long long s = 0;
+        for (; i &gt; 0; i -= i &amp; (-i))
+            s += bit[i];
+        return s;
+    }
+
+    long long rangeQuery(int l, int r) {        // sum a[l..r], 1-indexed
+        return query(r) - query(l - 1);
+    }
+};</pre>
+    </div>
+
+    <div class="callout">
+      <span class="label">Two variants that come up constantly on LC</span>
+      <p><strong>Range update + point query:</strong> keep the BIT over a <em>difference array</em>. To add <code>val</code> to <code>[l, r]</code>, do <code>update(l, val)</code> and <code>update(r+1, -val)</code>; a point query is just <code>query(i)</code> — the prefix sum of the diff array. <strong>Range update + range query:</strong> needs two Fenwick trees and a bit more algebra — at that point it's honestly easier to just reach for a segment tree with lazy propagation.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Build</div><div class="v">O(n) or O(n log n)</div></div>
+      <div class="stat"><div class="k">Point update</div><div class="v">O(log n)</div></div>
+      <div class="stat"><div class="k">Prefix query</div><div class="v">O(log n)</div></div>
+      <div class="stat"><div class="k">Space</div><div class="v">O(n)</div></div>
+    </div>
+
+    <div class="problem-tags">
+      <span class="tag">LC 307 — Range Sum Query, Mutable</span>
+      <span class="tag alt">LC 315 — Count of Smaller Numbers After Self</span>
+      <span class="tag alt">LC 493 — Reverse Pairs</span>
+      <span class="tag">LC 1409 — Queries on a Permutation With Key</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEGMENT TREE ================= -->
+<section class="divider-top" id="segment">
+  <div class="measure">
+    <div class="section-label"><span class="dot"></span>Structure 3 of 3</div>
+    <h2>Segment Tree</h2>
+    <p class="lead-line">The generalist. More code than a Fenwick tree, but it'll do sum, min, max, gcd, or anything associative — with range updates if you add lazy propagation.</p>
+
+    <p>Picture a binary tree sitting on top of the array. The root owns the whole range <code>[0, n-1]</code>. It splits into two children owning the left half and right half. Keep splitting until each leaf owns exactly one array element. Every internal node's value is just its operation applied to its two children — for sum, that's <code>left + right</code>.</p>
+
+    <p>A query for range <code>[l, r]</code> walks down from the root: if a node's range sits entirely inside <code>[l, r]</code>, use it and stop descending; if it's entirely outside, ignore it; if it partially overlaps, recurse into both children. Because the tree has O(log n) depth, and at each level you touch at most a constant number of "partially overlapping" nodes, a query only ever touches O(log n) nodes total.</p>
+
+    <figure>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 780 300" role="img" aria-label="Segment tree diagram for an 8-element array, root covering 0 to 7, splitting down to leaves at each index, with the nodes needed to answer query 1 to 6 highlighted.">
+          <defs>
+            <marker id="seg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.35"/>
+            </marker>
+          </defs>
+          <!-- level 0: root -->
+          <g transform="translate(340,10)"><rect width="100" height="30" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="50" y="20" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="currentColor">[0,7]</text></g>
+          <!-- level 1 -->
+          <g transform="translate(150,70)"><rect width="100" height="30" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="50" y="20" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="currentColor">[0,3]</text></g>
+          <g transform="translate(530,70)"><rect width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.15" stroke="var(--accent)" stroke-width="1.5"/><text x="50" y="20" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--accent)" font-weight="600">[4,7]</text></g>
+          <!-- level 2 -->
+          <g transform="translate(60,130)"><rect width="80" height="28" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.3"/><text x="40" y="19" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="currentColor">[0,1]</text></g>
+          <g transform="translate(240,130)"><rect width="80" height="28" rx="6" fill="var(--accent-2)" fill-opacity="0.15" stroke="var(--accent-2)" stroke-width="1.5"/><text x="40" y="19" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--accent-2)" font-weight="600">[2,3]</text></g>
+          <g transform="translate(440,130)"><rect width="80" height="28" rx="6" fill="var(--accent)" fill-opacity="0.15" stroke="var(--accent)" stroke-width="1.5"/><text x="40" y="19" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--accent)" font-weight="600">[4,5]</text></g>
+          <g transform="translate(620,130)"><rect width="80" height="28" rx="6" fill="var(--accent)" fill-opacity="0.15" stroke="var(--accent)" stroke-width="1.5"/><text x="40" y="19" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--accent)" font-weight="600">[6,7]</text></g>
+          <!-- level 3: leaves -->
+          <g font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">
+            <g transform="translate(20,190)"><rect width="45" height="26" rx="5" fill="none" stroke="currentColor" stroke-opacity="0.3"/><text x="22" y="17" fill="currentColor">0</text></g>
+            <g transform="translate(90,190)"><rect width="45" height="26" rx="5" fill="none" stroke="currentColor" stroke-opacity="0.3"/><text x="22" y="17" fill="currentColor">1</text></g>
+            <g transform="translate(200,190)"><rect width="45" height="26" rx="5" fill="var(--accent-2)" fill-opacity="0.15" stroke="var(--accent-2)"/><text x="22" y="17" fill="var(--accent-2)">2</text></g>
+            <g transform="translate(280,190)"><rect width="45" height="26" rx="5" fill="none" stroke="currentColor" stroke-opacity="0.3"/><text x="22" y="17" fill="currentColor">3</text></g>
+            <g transform="translate(400,190)"><rect width="45" height="26" rx="5" fill="none" stroke="currentColor" stroke-opacity="0.3"/><text x="22" y="17" fill="currentColor">4</text></g>
+            <g transform="translate(480,190)"><rect width="45" height="26" rx="5" fill="none" stroke="currentColor" stroke-opacity="0.3"/><text x="22" y="17" fill="currentColor">5</text></g>
+            <g transform="translate(600,190)"><rect width="45" height="26" rx="5" fill="none" stroke="currentColor" stroke-opacity="0.3"/><text x="22" y="17" fill="currentColor">6</text></g>
+            <g transform="translate(680,190)"><rect width="45" height="26" rx="5" fill="none" stroke="currentColor" stroke-opacity="0.3"/><text x="22" y="17" fill="currentColor">7</text></g>
+          </g>
+
+          <!-- connecting lines (schematic, not exact) -->
+          <g stroke="currentColor" stroke-opacity="0.25" fill="none">
+            <line x1="390" y1="40" x2="200" y2="70"/>
+            <line x1="390" y1="40" x2="580" y2="70"/>
+            <line x1="200" y1="100" x2="100" y2="130"/>
+            <line x1="200" y1="100" x2="280" y2="130"/>
+            <line x1="580" y1="100" x2="480" y2="130"/>
+            <line x1="580" y1="100" x2="660" y2="130"/>
+            <line x1="100" y1="158" x2="42" y2="190"/>
+            <line x1="100" y1="158" x2="112" y2="190"/>
+            <line x1="280" y1="158" x2="222" y2="190"/>
+            <line x1="280" y1="158" x2="302" y2="190"/>
+            <line x1="480" y1="158" x2="422" y2="190"/>
+            <line x1="480" y1="158" x2="502" y2="190"/>
+            <line x1="660" y1="158" x2="622" y2="190"/>
+            <line x1="660" y1="158" x2="702" y2="190"/>
+          </g>
+
+          <text x="10" y="280" font-family="IBM Plex Mono, monospace" font-size="12" fill="currentColor" opacity="0.7">query(1,6): highlighted nodes are the only ones visited — [2,3] fully inside, then all of [4,7]</text>
+        </svg>
+      </div>
+      <figcaption>Only three highlighted nodes are needed to answer a query over [1, 6]: node [2,3] is fully inside the range, and node [4,7] is fully inside too, so the recursion stops descending the moment a node's range is fully contained — that's what keeps queries at O(log n).</figcaption>
+    </figure>
+
+    <h3>Array-based tree — build, point update, range query</h3>
+    <p style="font-size:0.9rem;color:var(--muted);margin-top:-4px;">1-indexed tree array of size <code>4n</code> is the easiest to get right under interview pressure — no need to think about tree-array sizing formulas.</p>
+    <div class="code-wrap">
+      <div class="file">segment_tree.cpp</div>
+      <pre>struct SegTree {
+    int n;
+    vector&lt;long long&gt; tree;
+    SegTree(int n) : n(n), tree(4 * n, 0) {}
+
+    void build(vector&lt;int&gt;&amp; a, int node, int l, int r) {
+        if (l == r) { tree[node] = a[l]; return; }
+        int mid = (l + r) / 2;
+        build(a, 2 * node,     l,     mid);
+        build(a, 2 * node + 1, mid+1, r);
+        tree[node] = tree[2*node] + tree[2*node+1];
+    }
+
+    void update(int node, int l, int r, int idx, int val) {
+        if (l == r) { tree[node] = val; return; }
+        int mid = (l + r) / 2;
+        if (idx &lt;= mid) update(2*node,     l,     mid, idx, val);
+        else             update(2*node + 1, mid+1, r,   idx, val);
+        tree[node] = tree[2*node] + tree[2*node+1];
+    }
+
+    long long query(int node, int l, int r, int ql, int qr) {
+        if (qr &lt; l || r &lt; ql) return 0;              // no overlap
+        if (ql &lt;= l &amp;&amp; r &lt;= qr) return tree[node];    // total overlap
+        int mid = (l + r) / 2;                          // partial overlap
+        return query(2*node, l, mid, ql, qr)
+             + query(2*node + 1, mid+1, r, ql, qr);
+    }
+};
+
+// usage: SegTree st(n); st.build(a, 1, 0, n-1);
+// st.query(1, 0, n-1, l, r);  st.update(1, 0, n-1, idx, val);</pre>
+    </div>
+
+    <h3>Range update, range query — lazy propagation</h3>
+    <p style="font-size:0.9rem;color:var(--muted);margin-top:-4px;">Add <code>val</code> to every element in <code>[ql, qr]</code> without touching every leaf. Stash the pending update in a <code>lazy[]</code> array and only push it down when a child actually needs to be visited.</p>
+    <div class="code-wrap">
+      <div class="file">segment_tree_lazy.cpp</div>
+      <pre>vector&lt;long long&gt; tree, lazy;
+
+void push(int node, int l, int r) {
+    if (lazy[node] == 0) return;
+    tree[node] += (long long)(r - l + 1) * lazy[node];
+    if (l != r) {                       // not a leaf — pass debt to children
+        lazy[2*node]     += lazy[node];
+        lazy[2*node + 1] += lazy[node];
+    }
+    lazy[node] = 0;
+}
+
+void updateRange(int node, int l, int r, int ql, int qr, int val) {
+    push(node, l, r);
+    if (qr &lt; l || r &lt; ql) return;
+    if (ql &lt;= l &amp;&amp; r &lt;= qr) {
+        lazy[node] += val;
+        push(node, l, r);
+        return;
+    }
+    int mid = (l + r) / 2;
+    updateRange(2*node,     l,     mid, ql, qr, val);
+    updateRange(2*node + 1, mid+1, r,   ql, qr, val);
+    tree[node] = tree[2*node] + tree[2*node+1];
+}
+
+long long queryRange(int node, int l, int r, int ql, int qr) {
+    push(node, l, r);
+    if (qr &lt; l || r &lt; ql) return 0;
+    if (ql &lt;= l &amp;&amp; r &lt;= qr) return tree[node];
+    int mid = (l + r) / 2;
+    return queryRange(2*node, l, mid, ql, qr)
+         + queryRange(2*node + 1, mid+1, r, ql, qr);
+}</pre>
+    </div>
+
+    <div class="callout">
+      <span class="label">The part I always forget</span>
+      <p>Call <code>push()</code> at the <em>top</em> of every function that touches a node — before you check whether the range matches, before you recurse. It's the one line that's easy to skip because the tree "looks" like it's working on small test cases and then quietly gives wrong answers once updates start overlapping.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Build</div><div class="v">O(n)</div></div>
+      <div class="stat"><div class="k">Point update</div><div class="v">O(log n)</div></div>
+      <div class="stat"><div class="k">Range update</div><div class="v">O(log n) with lazy</div></div>
+      <div class="stat"><div class="k">Range query</div><div class="v">O(log n)</div></div>
+      <div class="stat"><div class="k">Space</div><div class="v">O(n)</div></div>
+    </div>
+
+    <div class="problem-tags">
+      <span class="tag">LC 307 — Range Sum Query, Mutable</span>
+      <span class="tag alt">LC 327 — Count of Range Sum</span>
+      <span class="tag">LC 715 — Range Module</span>
+      <span class="tag alt">LC 732 — My Calendar III</span>
+      <span class="tag">LC 218 — The Skyline Problem</span>
+      <span class="tag alt">LC 2407 — Longest Increasing Subsequence II</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPARISON ================= -->
+<section class="divider-top" id="compare">
+  <div class="wide">
+    <div class="section-label"><span class="dot"></span>Decision time</div>
+    <h2>Which one do I actually reach for?</h2>
+    <p class="lead-line">The question that matters is always about updates, not about the query itself.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Situation</th><th>Sparse Table</th><th>Fenwick Tree</th><th>Segment Tree</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Array never changes</td><td class="yes">Best choice — O(1) query</td><td class="no">Overkill</td><td class="no">Overkill</td></tr>
+          <tr><td>Single-point updates, prefix/range sum</td><td class="no">Can't update</td><td class="yes">Best choice — least code</td><td class="yes">Works, more code than needed</td></tr>
+          <tr><td>Range updates + range queries</td><td class="no">Can't update</td><td class="no">Awkward, needs two BITs</td><td class="yes">Best choice — lazy propagation</td></tr>
+          <tr><td>Non-invertible op (min/max/gcd) with updates</td><td class="no">Can't update</td><td class="no">Needs invertibility, doesn't fit</td><td class="yes">Best choice</td></tr>
+          <tr><td>Code you can type from memory in an interview</td><td class="yes">Short if you remember the log trick</td><td class="yes">Shortest, most memorizable</td><td class="no">Longest, easiest to fumble under pressure</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHEAT SHEET ================= -->
+<section class="divider-top" id="cheatsheet">
+  <div class="measure">
+    <div class="section-label"><span class="dot"></span>Five minutes before the interview</div>
+    <h2>The condensed version</h2>
+    <ul class="plain">
+      <li><strong>Sparse table:</strong> <code>sp[j][i]</code> = op over <code>a[i..i+2^j-1]</code>. Build by doubling j. Query = op of two overlapping windows at <code>j = log2(len)</code>. Only for idempotent ops, no updates.</li>
+      <li><strong>Fenwick tree:</strong> <code>lowbit(i) = i & (-i)</code>. Update walks up (<code>i += lowbit(i)</code>), query walks down (<code>i -= lowbit(i)</code>). Both O(log n). Needs an invertible op (sum, xor) since range = <code>query(r) - query(l-1)</code>.</li>
+      <li><strong>Segment tree:</strong> tree array size <code>4n</code>, 1-indexed nodes, recurse with (node, l, r). Three cases in every function: no overlap, full overlap, partial overlap (recurse both children). Add <code>lazy[]</code> and a <code>push()</code> call at the top of every function for range updates.</li>
+      <li>When genuinely stuck on which to build first: default to Fenwick tree if the op is a sum and updates are single points. It's the least code and the least that can go wrong.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="measure">
+    <p>Written for my own future reference after the fourth time re-deriving the lowbit trick mid-interview-prep. If it's useful to you too, that's a nice bonus.</p>
+    <p><a href="/">&larr; All posts</a> &nbsp;·&nbsp; <a href="/questions/">Questions</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
